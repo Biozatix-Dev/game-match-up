@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Match Up Game 🎮</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Barlow:wght@500;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+
+<body>
+
+  <!-- TOPBAR -->
+  <div id="topbar">
+    <div class="topbar-logo">
+      <div>
+        <img src="assets/img/logo-pit.png" alt="Logo PIT" style="height:32px;vertical-align:middle">
+      </div>
+    </div>
+
+    <h1>PIT <span>— PDSPA</span></h1>
+
+    <div class="topstat">
+      <div class="topstat-label">⏱ TIME</div>
+      <div class="topstat-value" id="topbar-timer">00:00</div>
+    </div>
+    <div class="topstat">
+      <div class="topstat-label">✓ MATCHED</div>
+      <div class="topstat-value cyan" id="topbar-progress">0 / 0</div>
+    </div>
+    <div class="topstat">
+      <div class="topstat-label">⚡ BEST TIME</div>
+      <div class="topstat-value white" id="topbar-best">--:--</div>
+    </div>
+
+    <span id="diff-badge">EASY</span>
+    <button onclick="showDiffModal()">🎯 KESULITAN</button>
+    <button onclick="showSetupModal()">⚙️ TEMA</button>
+    <button class="lb-btn" id="lb-btn" onclick="showLbModal()">🏆 LEADERBOARD</button>
+  </div>
+
+  <div id="app">
+    <!-- SIDEBAR LEFT -->
+    <div id="sidebar-left">
+      <!-- TIMER -->
+      <div class="panel">
+        <div class="panel-title">TIMER</div>
+        <div id="timer-display" class="paused">00:00</div>
+        <div id="best-time">Best: --:--</div>
+        <div class="timer-controls">
+          <button class="tbtn tbtn-start" id="btn-start" onclick="gameStart()">▶ START</button>
+          <button class="tbtn tbtn-stop" id="btn-stop" onclick="gameStop()" disabled>⏸ STOP</button>
+        </div>
+        <button class="tbtn tbtn-reset" onclick="gameReset()">🔄 RESET</button>
+      </div>
+
+      <!-- MONSTER + LIVES -->
+      <div class="panel" style="text-align:center">
+        <div class="monster" id="monster">😺</div>
+        <div id="streak-display"></div>
+        <div id="lives-display"></div>
+      </div>
+
+      <!-- SCORE -->
+      <div class="panel">
+        <div class="panel-title">SKOR</div>
+        <div id="score-display">0</div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="panel">
+        <div class="panel-title">PROGRESS</div>
+        <div id="progress-bar-wrap">
+          <div id="progress-bar" style="width:0%"></div>
+        </div>
+        <div id="progress-text">0 / 0</div>
+      </div>
+
+      <button class="btn btn-success" onclick="showSetupModal()"
+        style="font-family:'Barlow Condensed';font-weight:800;font-size:0.82rem;letter-spacing:2px">➕ TAMBAH
+        GAMBAR</button>
+    </div>
+
+    <!-- GAME AREA -->
+    <div id="game-area">
+      <div id="game-overlay">
+        <span>⏸ TEKAN ▶ START</span>
+        <span class="overlay-sub">untuk memulai permainan</span>
+      </div>
+
+      <div id="cards-area">
+        <div id="cards-grid"></div>
+      </div>
+
+      <!-- WORD BANK -->
+      <div id="wordbank-area">
+        <div id="wordbank-title">🏷️ DRAG LABEL KE GAMBAR YANG SESUAI:</div>
+        <div id="wordbank"></div>
+      </div>
+
+      <!-- BOTTOM BAR -->
+      <div id="bottom-bar">
+        <button class="bbtn bbtn-shuffle" onclick="gameReset()">🔀 SHUFFLE</button>
+        <button class="bbtn bbtn-start" onclick="gameStart()">▶ RESTART</button>
+        <button class="bbtn bbtn-diff" onclick="showDiffModal()">🎯 GANTI KESULITAN</button>
+        <button class="bbtn bbtn-finish" onclick="showSetupModal()">⚙️ GANTI TEMA</button>
+      </div>
+
+      <!-- TIP BAR -->
+      <div id="tip-bar">
+        <span>💡</span>
+        <span>Semakin cepat kamu menyelesaikan, semakin tinggi skormu!</span>
+        <strong style="margin-left:auto">GOOD LUCK &amp; HAVE FUN! 🎮</strong>
+      </div>
+    </div>
+
+    <!-- SIDEBAR RIGHT -->
+    <div id="sidebar-right">
+      <!-- LEADERBOARD -->
+      <div class="panel">
+        <div class="panel-title">TOP SCORES</div>
+        <div id="leaderboard-list"></div>
+      </div>
+
+      <!-- WORD LIST -->
+      <div class="panel" id="word-list-panel">
+        <div id="word-list-title">DAFTAR KATA ( <span id="wl-count">0</span> / <span id="wl-total">0</span> )</div>
+        <div id="word-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="combo-popup"></div>
+  <div id="confetti-wrap"></div>
+
+  <!-- DIFFICULTY MODAL -->
+  <div class="modal-overlay" id="diff-modal" style="display:none">
+    <div class="modal">
+      <h2>🎯 MODE KESULITAN</h2>
+      <div class="diff-selector" id="diff-selector-btns"></div>
+      <div id="diff-desc"></div>
+      <button class="btn btn-primary" onclick="applyDifficulty()">✅ TERAPKAN & RESET</button>
+      <button class="btn" style="margin-top:6px;background:var(--bg3)" onclick="closeModal('diff-modal')">✖
+        BATAL</button>
+    </div>
+  </div>
+
+  <!-- SETUP MODAL -->
+  <div class="modal-overlay" id="setup-modal" style="display:none">
+    <div class="modal">
+      <h2>🎨 PILIH TEMA</h2>
+      <div class="theme-grid" id="theme-grid"></div>
+      <p
+        style="margin:10px 0 5px;font-weight:700;font-size:0.85rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px">
+        Atau buat tema sendiri:</p>
+      <div id="pair-list" class="pair-list"></div>
+      <div id="img-upload-btn" onclick="document.getElementById('img-file-input').click()">📁 UPLOAD GAMBAR</div>
+      <input type="file" id="img-file-input" accept="image/*" style="display:none" onchange="handleFileUpload(event)">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <input type="text" id="new-label-input" placeholder="Nama / label">
+        <button class="btn btn-secondary"
+          style="width:auto;padding:9px 14px;margin:0;font-family:'Barlow Condensed';font-size:0.85rem"
+          onclick="addNewPair()">➕</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <button class="btn btn-primary" onclick="applyAndStart()">▶ MAIN!</button>
+        <button class="btn" style="background:var(--bg3)" onclick="closeModal('setup-modal')">✖ BATAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN MODAL -->
+  <div class="modal-overlay" id="win-modal" style="display:none">
+    <div class="modal">
+      <div class="modal-emoji">🎉</div>
+      <h2>SELESAI!</h2>
+      <div class="stars-row" id="win-stars"></div>
+      <div id="win-stats"></div>
+      <button class="btn btn-primary" onclick="gameReset();closeModal('win-modal')">🔄 MAIN LAGI</button>
+      <button class="btn btn-warn" style="margin-top:6px" onclick="showDiffModal();closeModal('win-modal')">🎯 GANTI
+        KESULITAN</button>
+      <button class="btn btn-secondary" style="margin-top:6px" onclick="showSetupModal();closeModal('win-modal')">🎨
+        GANTI TEMA</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER MODAL -->
+  <div class="modal-overlay" id="gameover-modal" style="display:none">
+    <div class="modal" style="border-color:var(--wrong)">
+      <div class="modal-emoji">💀</div>
+      <h2 style="color:var(--wrong)">GAME OVER!</h2>
+      <p style="text-align:center" id="gameover-reason">Waktu habis! Coba lagi? 💪</p>
+      <div id="gameover-stats" style="margin:10px 0"></div>
+      <button class="btn btn-primary" onclick="gameReset();closeModal('gameover-modal')">🔄 COBA LAGI</button>
+      <button class="btn btn-warn" style="margin-top:6px" onclick="showDiffModal();closeModal('gameover-modal')">🎯
+        GANTI KESULITAN</button>
+    </div>
+  </div>
+
+  <!-- NAME MODAL -->
+  <div class="modal-overlay" id="name-modal" style="display:none">
+    <div class="modal" style="width:min(90vw,340px)">
+      <h2>📝 MASUKKAN NAMA</h2>
+      <p style="text-align:center">Simpan skormu ke leaderboard!</p>
+      <input type="text" id="player-name-input" placeholder="Nama kamu..." maxlength="16" style="margin-top:8px">
+      <button class="btn btn-primary" onclick="saveScore()">💾 SIMPAN</button>
+      <button class="btn" style="margin-top:6px;background:var(--bg3)"
+        onclick="closeModal('name-modal');finalizeWin()">LEWATI</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD MODAL -->
+  <div class="modal-overlay" id="lb-modal" style="display:none">
+    <div class="modal">
+      <h2>🏆 LEADERBOARD</h2>
+      <div id="lb-modal-list"></div>
+      <button class="btn" style="margin-top:12px;background:var(--bg3)" onclick="closeModal('lb-modal')">✖
+        TUTUP</button>
+    </div>
+  </div>
+  <script src="assets/script.js"></script>
+</body>
+
+</html>
